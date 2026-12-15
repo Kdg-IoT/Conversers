@@ -1,11 +1,11 @@
 /** The user as the app sees it, independent of the login provider. */
 export type AppUser = {
   id: string;
-  email: string | null;
+  username: string | null;
 };
 
 export type SignInInput = {
-  email: string;
+  username: string;
   password: string;
 };
 
@@ -17,7 +17,7 @@ export type SignInResult =
 
 /**
  * All login/session logic goes through this interface (CLAUDE.md rule 4).
- * Now: SupabaseLocalAuthAdapter. Later: RoomiAuthAdapter.
+ * Now: SupabaseLocalAuthAdapter (username + password). Later: RoomiAuthAdapter.
  */
 export interface AuthAdapter {
   getCurrentUser(): Promise<AppUser | null>;

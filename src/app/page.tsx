@@ -22,7 +22,7 @@ async function CurrentUser() {
   return (
     <div className="flex items-center justify-between gap-4">
       <p>
-        Signed in as <span className="font-medium">{user.email}</span>
+        Signed in as <span className="font-medium">{user.username ?? "unknown"}</span>
       </p>
       <form action={signOutAction}>
         <button

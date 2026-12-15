@@ -17,6 +17,7 @@ Answers to open or unclear points in the spec. Newest at the bottom.
 | 9 | Firmware | No ESP code in this repo for now; the device API contract only. |
 | 10 | Local vs cloud | **Supabase Cloud only**, no local stack (no Docker). Migrations still live in `supabase/migrations/` and are applied with `supabase db push`; types come from `supabase gen types --linked`. |
 | 11 | Node.js | Node 26 LTS for development. |
+| 12 | Login | **Username + password.** Supabase Auth stays underneath (RLS needs `auth.uid()`, and it handles hashing, sessions and rate limiting). Each username maps to an internal address `<username>@users.roomi.invalid` that can never receive mail; users never see it. Usernames: 3–32 chars, lowercase letters, digits, `.`, `-`, `_`. No self-service password reset (no real email) — an admin resets passwords. |
 
 ## Known constraint (to discuss later)
 

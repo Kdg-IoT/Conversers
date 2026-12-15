@@ -11,11 +11,11 @@ export async function signInAction(
   formData: FormData,
 ): Promise<SignInState> {
   const parsed = signInSchema.safeParse({
-    email: formData.get("email"),
+    username: formData.get("username"),
     password: formData.get("password"),
   });
   if (!parsed.success) {
-    return { error: "Enter a valid email address and password." };
+    return { error: "Enter your username and password." };
   }
 
   const result = await getAuthAdapter().signIn(parsed.data);
@@ -23,7 +23,7 @@ export async function signInAction(
     return {
       error:
         result.error === "invalid_credentials"
-          ? "Email or password is incorrect."
+          ? "Username or password is incorrect."
           : "Something went wrong. Please try again.",
     };
   }

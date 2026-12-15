@@ -1,14 +1,15 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { AppUser, AuthAdapter, SignInInput, SignInResult } from "./types";
+import { emailToUsername, usernameToEmail } from "./username";
 
 /** Only the parts of the Supabase client this adapter needs (easy to mock). */
 export type SupabaseAuthClient = Pick<SupabaseClient, "auth">;
 
 function toAppUser(user: User): AppUser {
-  return { id: user.id, email: user.email ?? null };
+  return { id: user.id, username: emailToUsername(user.email) };
 }
 
-/** Email + password login via Supabase Auth. */
+/** Username + password login, backed by Supabase Auth (see ./username.ts). */
 export class SupabaseLocalAuthAdapter implements AuthAdapter {
   constructor(
     private readonly getClient: () => Promise<SupabaseAuthClient>,
@@ -23,10 +24,10 @@ export class SupabaseLocalAuthAdapter implements AuthAdapter {
     return toAppUser(data.user);
   }
 
-  async signIn({ email, password }: SignInInput): Promise<SignInResult> {
+  async signIn({ username, password }: SignInInput): Promise<SignInResult> {
     const client = await this.getClient();
     const { data, error } = await client.auth.signInWithPassword({
-      email,
+      email: usernameToEmail(username),
       password,
     });
     if (error || !data.user) {

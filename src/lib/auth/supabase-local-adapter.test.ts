@@ -4,7 +4,7 @@ import {
   type SupabaseAuthClient,
 } from "./supabase-local-adapter";
 
-const user = { id: "user-1", email: "student@example.com" };
+const user = { id: "user-1", email: "jan.peeters@users.roomi.invalid" };
 
 function makeAdapter(auth: Record<string, unknown>) {
   const client = { auth } as unknown as SupabaseAuthClient;
@@ -13,13 +13,13 @@ function makeAdapter(auth: Record<string, unknown>) {
 
 describe("SupabaseLocalAuthAdapter", () => {
   describe("getCurrentUser", () => {
-    it("returns the user when the session is valid", async () => {
+    it("returns the user with their username when the session is valid", async () => {
       const adapter = makeAdapter({
         getUser: vi.fn().mockResolvedValue({ data: { user }, error: null }),
       });
       await expect(adapter.getCurrentUser()).resolves.toEqual({
         id: "user-1",
-        email: "student@example.com",
+        username: "jan.peeters",
       });
     });
 
@@ -33,38 +33,39 @@ describe("SupabaseLocalAuthAdapter", () => {
       await expect(adapter.getCurrentUser()).resolves.toBeNull();
     });
 
-    it("maps a missing email to null", async () => {
+    it("gives a null username for accounts without an internal address", async () => {
       const adapter = makeAdapter({
-        getUser: vi
-          .fn()
-          .mockResolvedValue({ data: { user: { id: "u2" } }, error: null }),
+        getUser: vi.fn().mockResolvedValue({
+          data: { user: { id: "u2", email: "someone@school.be" } },
+          error: null,
+        }),
       });
       await expect(adapter.getCurrentUser()).resolves.toEqual({
         id: "u2",
-        email: null,
+        username: null,
       });
     });
   });
 
   describe("signIn", () => {
-    it("returns the user on correct credentials", async () => {
+    it("signs in with the internal address for the username", async () => {
       const signInWithPassword = vi
         .fn()
         .mockResolvedValue({ data: { user }, error: null });
       const adapter = makeAdapter({ signInWithPassword });
 
       const result = await adapter.signIn({
-        email: "student@example.com",
+        username: "jan.peeters",
         password: "pw",
       });
 
       expect(signInWithPassword).toHaveBeenCalledWith({
-        email: "student@example.com",
+        email: "jan.peeters@users.roomi.invalid",
         password: "pw",
       });
       expect(result).toEqual({
         ok: true,
-        user: { id: "user-1", email: "student@example.com" },
+        user: { id: "user-1", username: "jan.peeters" },
       });
     });
 
@@ -76,7 +77,7 @@ describe("SupabaseLocalAuthAdapter", () => {
         }),
       });
       await expect(
-        adapter.signIn({ email: "a@b.be", password: "wrong" }),
+        adapter.signIn({ username: "jan", password: "wrong" }),
       ).resolves.toEqual({ ok: false, error: "invalid_credentials" });
     });
 
@@ -88,7 +89,7 @@ describe("SupabaseLocalAuthAdapter", () => {
         }),
       });
       await expect(
-        adapter.signIn({ email: "a@b.be", password: "pw" }),
+        adapter.signIn({ username: "jan", password: "pw" }),
       ).resolves.toEqual({ ok: false, error: "unknown" });
     });
   });
