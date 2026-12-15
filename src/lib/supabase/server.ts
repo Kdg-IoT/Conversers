@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getPublicEnv } from "@/lib/env";
 
 /**
@@ -10,6 +11,11 @@ import { getPublicEnv } from "@/lib/env";
  * for data access only.
  */
 export async function createSupabaseServerClient() {
+  // User-scoped data is always per request. Without this, Cache Components
+  // may prerender with cookies available, and supabase-js's session-expiry
+  // check (Date.now()) triggers "unstable value while prerendering".
+  await connection();
+
   const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY } =
     getPublicEnv();
   const cookieStore = await cookies();
