@@ -10,9 +10,10 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:types": "supabase gen types typescript --linked > src/types/database.ts",
-    "db:link": "supabase link",
-    "db:push": "supabase db push"
+    "db:types": "supabase gen types --lang typescript --schema public --remote > src/types/database.ts",
+    "db:push": "supabase db push --remote",
+    "test:rls": "vitest run --config vitest.rls.config.mts",
+    "db:seed": "node --env-file=.env.local scripts/seed.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

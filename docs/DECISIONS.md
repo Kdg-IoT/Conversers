@@ -19,6 +19,15 @@ Answers to open or unclear points in the spec. Newest at the bottom.
 | 11 | Node.js | Node 26 LTS for development. |
 | 12 | Login | **Username + password.** Supabase Auth stays underneath (RLS needs `auth.uid()`, and it handles hashing, sessions and rate limiting). Each username maps to an internal address `<username>@users.roomi.invalid` that can never receive mail; users never see it. Usernames: 3–32 chars, lowercase letters, digits, `.`, `-`, `_`. No self-service password reset (no real email) — an admin resets passwords. |
 
+## 2026-12-15 — Milestone 2 (implementation choices)
+
+| # | Topic | Choice |
+|---|---|---|
+| 13 | Seeding | `scripts/seed.ts` (`npm run db:seed`) instead of `seed.sql`: users must be created via the Supabase Auth admin API. All seed users share `SEED_PASSWORD` from `.env.local`. Seed data lives in `tests/fixtures/seed-data.ts`, shared with the RLS tests. |
+| 14 | RLS helpers | SECURITY DEFINER functions in a `private` schema (not exposed via the API): `current_school_id()`, `current_user_role()`, `is_class_teacher()`, `is_class_student()`, `teacher_can_see_student()`. |
+| 15 | Least privilege | Table grants are explicit; `anon` gets nothing. Columns that must never change via the API (`id`, `school_id`, `username`) get no UPDATE grant. Profiles are never inserted/deleted via the API. |
+| 16 | Class membership | A database trigger checks that class students have role `student` and class teachers role `teacher`. |
+
 ## Known constraint (to discuss later)
 
 RLS relies on `auth.uid()` from Supabase Auth. When we switch to Roomi login, Supabase must still issue the session (e.g. Roomi as an OIDC / third-party auth provider in Supabase), otherwise RLS has no user. The `AuthAdapter` hides the login UI/flow but not this.

@@ -19,7 +19,7 @@ Decisions on open spec points: [docs/DECISIONS.md](docs/DECISIONS.md).
 npm install
 cp .env.example .env.local     # fill in URL + publishable key from the Supabase dashboard
 npx supabase login             # once per machine, opens the browser
-npm run db:link -- --project-ref <project-ref>
+npx supabase link --project-ref <project-ref>
 npm run dev                    # http://localhost:3000
 ```
 
@@ -32,9 +32,24 @@ npm run dev                    # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no emit |
 | `npm test` | Unit tests (Vitest) |
-| `npm run db:link` | Link the Supabase CLI to the cloud project (once) |
+| `npm run test:rls` | Security (RLS) tests against the dev project — needs the seed |
 | `npm run db:push` | Apply new migrations in `supabase/migrations/` to the cloud project |
 | `npm run db:types` | Regenerate `src/types/database.ts` from the cloud schema (after every migration) |
+| `npm run db:seed` | Create/refresh the seed schools, users and classes (dev project only) |
+
+## Seed users (dev project)
+
+All seed users log in with the `SEED_PASSWORD` from `.env.local`.
+
+| School | Username | Role | Classes |
+|---|---|---|---|
+| School of Work Gent | `admin.a` | admin | — |
+| | `teacher.a1` | teacher | Klas 1 |
+| | `teacher.a2` | teacher | Klas 2 |
+| | `student.a1`, `student.a2` | student | Klas 1 |
+| | `student.a3`, `student.a4` | student | Klas 2 |
+| Testschool B | `teacher.b1` | teacher | Klas B |
+| | `student.b1` | student | Klas B |
 
 `npm run lint && npm run typecheck` must pass before every commit.
 Schema changes only via migrations + `db:push`, never by hand in the dashboard.
