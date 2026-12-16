@@ -1,4 +1,14 @@
-# Roomi Smart Notetaker — backend + web
+# GROEP 4 - CONVERSERS
+
+| Name              | GitHub name       |
+| ----------------- | ----------------- |
+| Michael Kaethoven | michael.kaethoven |
+|                   |                   |
+|                   |                   |
+|                   |                   |
+|                   |                   |
+
+## Roomi Smart Notetaker — backend + web
 
 KDG Graduaat IoT, integratieproject 2026/2027 (group Conversers), for School of Work.
 
