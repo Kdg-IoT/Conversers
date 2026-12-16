@@ -5,7 +5,7 @@
 | Michael Kaethoven | michael.kaethoven |
 |  Hamza Benhaddou  |   Hamza30-iot     |
 | Daan Cornelissens |daancornelissens-sys|
-|                   |                   |
+| Semih Kalayci     |semihkalayci40     |
 |                   |                   |
 
 ## Roomi Smart Notetaker
