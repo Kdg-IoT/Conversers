@@ -35,6 +35,13 @@ Code paths below (`src/…`, `supabase/…`, `scripts/…`) are relative to `ser
 |---|---|---|
 | 17 | Layout | Monorepo: `docs/` (documentation), `server/` (Next.js + Supabase), `firmware/` (ESP32, no code yet). npm commands run from `server/`. |
 
+## 2026-12-16 — Hardware
+
+| # | Topic | Decision |
+|---|---|---|
+| 18 | Device hardware | Adafruit ESP32 Feather V2 instead of the DFRobot FireBeetle ESP32-E. Full parts list in `firmware/README.md`. |
+| 19 | Microphone | The Whadda WPSE309 we have is a sound detector, not suitable for speech recording; only for testing. A MAX9814 (analog, AGC) is ordered and will be the recording mic. Audio format stays 16 kHz, 16-bit mono WAV. |
+
 ## Known constraint (to discuss later)
 
 RLS relies on `auth.uid()` from Supabase Auth. When we switch to Roomi login, Supabase must still issue the session (e.g. Roomi as an OIDC / third-party auth provider in Supabase), otherwise RLS has no user. The `AuthAdapter` hides the login UI/flow but not this.
