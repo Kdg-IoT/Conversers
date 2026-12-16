@@ -3,7 +3,7 @@
 | Naam              | GitHub-naam       |
 | ----------------- | ----------------- |
 | Michael Kaethoven | michael.kaethoven |
-|                   |                   |
+|  Hamza Benhaddou  |   Hamza30-iot     |
 |                   |                   |
 |                   |                   |
 |                   |                   |
