@@ -1,12 +1,12 @@
 # GROEP 4 - CONVERSERS
 
-| Naam              | GitHub-naam       |
-| ----------------- | ----------------- |
-| Michael Kaethoven | michael.kaethoven |
-|  Hamza Benhaddou  |   Hamza30-iot     |
+| Naam              | GitHub-naam        |
+| ----------------- | ------------------ |
+| Michael Kaethoven | michael.kaethoven  |
+| Hamza Benhaddou   |   Hamza30-iot      |
 | Daan Cornelissens |daancornelissens-sys|
-| Semih Kalayci     |semihkalayci40     |
-|                   |                   |
+| Semih Kalayci     |semihkalayci40      |
+|                   |                    |
 
 ## Roomi Smart Notetaker
 
