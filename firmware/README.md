@@ -1,7 +1,7 @@
 # Firmware
 
-ESP32 firmware (DFRobot FireBeetle ESP32-E) for the Roomi Smart Notetaker: records spoken
-reflections and peer reviews to SD and uploads them to the server.
+ESP32-firmware (DFRobot FireBeetle ESP32-E) voor de Roomi Smart Notetaker: neemt gesproken
+reflecties en peerreviews op naar een SD-kaart en uploadt ze naar de server.
 
-No code yet. The device talks to the server through the device API; its contract will be
-documented in `docs/DEVICE_API.md` (milestone 3).
+Nog geen code. Het toestel communiceert met de server via de device-API; dat contract wordt
+beschreven in `docs/DEVICE_API.md` (milestone 3).
