@@ -1,6 +1,7 @@
 # Decisions
 
 Answers to open or unclear points in the spec. Newest at the bottom.
+Code paths below (`src/…`, `supabase/…`, `scripts/…`) are relative to `server/`.
 
 ## 2026-12-15 — Kickoff
 
@@ -27,6 +28,12 @@ Answers to open or unclear points in the spec. Newest at the bottom.
 | 14 | RLS helpers | SECURITY DEFINER functions in a `private` schema (not exposed via the API): `current_school_id()`, `current_user_role()`, `is_class_teacher()`, `is_class_student()`, `teacher_can_see_student()`. |
 | 15 | Least privilege | Table grants are explicit; `anon` gets nothing. Columns that must never change via the API (`id`, `school_id`, `username`) get no UPDATE grant. Profiles are never inserted/deleted via the API. |
 | 16 | Class membership | A database trigger checks that class students have role `student` and class teachers role `teacher`. |
+
+## 2026-12-16 — Repository layout
+
+| # | Topic | Choice |
+|---|---|---|
+| 17 | Layout | Monorepo: `docs/` (documentation), `server/` (Next.js + Supabase), `firmware/` (ESP32, no code yet). npm commands run from `server/`. |
 
 ## Known constraint (to discuss later)
 

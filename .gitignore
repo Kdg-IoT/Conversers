@@ -1,51 +1,20 @@
 # personal working docs (not shared)
 /CLAUDE.md
 /KICKOFF_PROMPT.md
-/AGENTS.md
 /docs/SPEC.md
+*.bak
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-Thumbs.db
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# env files (keep the example)
+# env files anywhere (keep examples)
 .env*
 !.env.example
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# supabase local
-supabase/.branches
-supabase/.temp
-supabase/.env
+# OS / editor
+.DS_Store
+Thumbs.db
+*.pem
 
 # claude / omc local state
 .omc/
 .claude/settings.local.json
+
+# App-specific ignores live in server/.gitignore
