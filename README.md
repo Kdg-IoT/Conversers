@@ -4,7 +4,7 @@
 | ----------------- | ----------------- |
 | Michael Kaethoven | michael.kaethoven |
 |  Hamza Benhaddou  |   Hamza30-iot     |
-|                   |                   |
+| Daan Cornelissens |daancornelissens-sys|
 |                   |                   |
 |                   |                   |
 
