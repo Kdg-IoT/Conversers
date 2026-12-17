@@ -24,3 +24,18 @@ export function getPublicEnv(): PublicEnv {
   }
   return parsed.data;
 }
+
+const serverEnvSchema = z.object({
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+});
+
+/** Server-only secrets. Never call this from code that runs in the browser. */
+export function getServerEnv(): z.infer<typeof serverEnvSchema> {
+  const parsed = serverEnvSchema.safeParse({
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  });
+  if (!parsed.success) {
+    throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY in the server environment.");
+  }
+  return parsed.data;
+}

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNextPath } from "@/lib/auth/redirect";
 import { refreshSession } from "@/lib/auth/session-proxy";
 
 const PUBLIC_PATHS = ["/login"];
@@ -9,10 +10,14 @@ export async function proxy(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.includes(pathname);
 
   if (!isAuthenticated && !isPublic) {
-    return redirectKeepingCookies(request, response, "/login");
+    // Come back here after login (e.g. /link/{code} from a scanned QR code).
+    const next = pathname + request.nextUrl.search;
+    const to = next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`;
+    return redirectKeepingCookies(request, response, to);
   }
   if (isAuthenticated && pathname === "/login") {
-    return redirectKeepingCookies(request, response, "/");
+    const next = safeNextPath(request.nextUrl.searchParams.get("next"));
+    return redirectKeepingCookies(request, response, next);
   }
   return response;
 }

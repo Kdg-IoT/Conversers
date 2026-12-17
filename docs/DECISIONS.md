@@ -42,6 +42,18 @@ Code paths below (`src/…`, `supabase/…`, `scripts/…`) are relative to `ser
 | 18 | Device hardware | Adafruit ESP32 Feather V2 instead of the DFRobot FireBeetle ESP32-E. Full parts list in `firmware/README.md`. |
 | 19 | Microphone | The Whadda WPSE309 we have is a sound detector, not suitable for speech recording; only for testing. A MAX9814 (analog, AGC) is ordered and will be the recording mic. Audio format stays 16 kHz, 16-bit mono WAV. |
 
+## 2026-12-17 — Milestone 3 (devices)
+
+| # | Topic | Decision |
+|---|---|---|
+| 20 | Link codes | The device has no screen or NFC writer, so an **unlinked device asks for a code** (`POST /api/device/link-code`, 8 chars, 15 min, one-time) and shows `/link/{code}` as a QR code on its Wi-Fi setup page. The user confirms on that page (logged in, same school); `public.claim_device()` links it. A linked device can only be moved to another user by an admin. |
+| 21 | Device provisioning | `scripts/create-device.ts` (`npm run device:create`) creates the device and prints its token once; the admin panel (milestone 7) replaces it. Token = `rdt_` + 32 random bytes, stored as SHA-256 hex. |
+| 22 | Device API errors | Body is always `{ "error": "<code>" }`. Besides the spec's 401/409/413: 400 `invalid_body`, 404 `not_found`, 422 `not_uploaded` / `size_mismatch`, 500 `server_error`. *complete* checks the stored file's size and is idempotent. Full list in `docs/DEVICE_API.md`. |
+| 23 | Upload limits | `duration_s` max 900 (the assumed 15 min, still OPEN). Bucket `recordings`: private, WAV only, 30 MiB per file, no storage policies (only the service role and signed upload URLs). Signed upload URLs last 2 h (fixed by Supabase). |
+| 24 | Recordings table | Added `content_type` and `size_bytes` to the spec's columns. Deleting a device keeps its recordings (`device_id` set to null). |
+| 25 | Login redirect | Logged-out users are sent to `/login?next=<path>` and come back there after login (same-site paths only), so scanning a link QR works when logged out. |
+| 26 | Test audio | No Dutch TTS voice on the dev machine: `tests/fixtures/sample-en.wav` (English TTS, 16 kHz mono) for now. `sample-nl.wav` (the fake device's default) still has to be recorded. |
+
 ## Known constraint (to discuss later)
 
 RLS relies on `auth.uid()` from Supabase Auth. When we switch to Roomi login, Supabase must still issue the session (e.g. Roomi as an OIDC / third-party auth provider in Supabase), otherwise RLS has no user. The `AuthAdapter` hides the login UI/flow but not this.

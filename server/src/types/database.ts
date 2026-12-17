@@ -118,6 +118,94 @@ export type Database = {
           },
         ]
       }
+      device_link_codes: {
+        Row: {
+          code: string
+          created_at: string
+          device_id: string
+          expires_at: string
+          id: string
+          school_id: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          device_id: string
+          expires_at: string
+          id?: string
+          school_id: string
+          used_at?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          device_id?: string
+          expires_at?: string
+          id?: string
+          school_id?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "device_link_codes_device_id_school_id_fkey"
+            columns: ["device_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id", "school_id"]
+          },
+        ]
+      }
+      devices: {
+        Row: {
+          created_at: string
+          id: string
+          last_seen_at: string | null
+          linked_at: string | null
+          name: string
+          school_id: string
+          token_hash: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          last_seen_at?: string | null
+          linked_at?: string | null
+          name: string
+          school_id: string
+          token_hash: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_seen_at?: string | null
+          linked_at?: string | null
+          name?: string
+          school_id?: string
+          token_hash?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "devices_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devices_user_id_school_id_fkey"
+            columns: ["user_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id", "school_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -157,6 +245,80 @@ export type Database = {
           },
         ]
       }
+      recordings: {
+        Row: {
+          attempts: number
+          content_type: string
+          created_at: string
+          detected_language: string | null
+          device_id: string | null
+          duration_s: number
+          error: string | null
+          id: string
+          recorded_at: string
+          school_id: string
+          size_bytes: number | null
+          status: Database["public"]["Enums"]["recording_status"]
+          storage_path: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          content_type: string
+          created_at?: string
+          detected_language?: string | null
+          device_id?: string | null
+          duration_s: number
+          error?: string | null
+          id?: string
+          recorded_at: string
+          school_id: string
+          size_bytes?: number | null
+          status?: Database["public"]["Enums"]["recording_status"]
+          storage_path?: string | null
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          content_type?: string
+          created_at?: string
+          detected_language?: string | null
+          device_id?: string | null
+          duration_s?: number
+          error?: string | null
+          id?: string
+          recorded_at?: string
+          school_id?: string
+          size_bytes?: number | null
+          status?: Database["public"]["Enums"]["recording_status"]
+          storage_path?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recordings_device_id_school_id_fkey"
+            columns: ["device_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id", "school_id"]
+          },
+          {
+            foreignKeyName: "recordings_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recordings_user_id_school_id_fkey"
+            columns: ["user_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id", "school_id"]
+          },
+        ]
+      }
       schools: {
         Row: {
           created_at: string
@@ -181,9 +343,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_device: {
+        Args: { p_code: string }
+        Returns: {
+          device_id: string
+          device_name: string
+        }[]
+      }
     }
     Enums: {
+      recording_status:
+        | "pending_upload"
+        | "uploaded"
+        | "processing"
+        | "done"
+        | "failed"
       user_role: "student" | "teacher" | "admin"
     }
     CompositeTypes: {
@@ -312,6 +486,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      recording_status: [
+        "pending_upload",
+        "uploaded",
+        "processing",
+        "done",
+        "failed",
+      ],
       user_role: ["student", "teacher", "admin"],
     },
   },

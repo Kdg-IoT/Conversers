@@ -5,7 +5,8 @@ import { signInAction, type SignInState } from "@/app/actions/auth";
 
 const initialState: SignInState = { error: null };
 
-export function LoginForm() {
+/** `next`: where to go after signing in (checked again on the server). */
+export function LoginForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(
     signInAction,
     initialState,
@@ -13,6 +14,7 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      {next && <input type="hidden" name="next" value={next} />}
       <label className="flex flex-col gap-1 text-sm">
         Username
         <input

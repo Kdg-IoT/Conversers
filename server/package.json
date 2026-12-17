@@ -13,7 +13,9 @@
     "db:types": "supabase gen types --lang typescript --schema public --remote > src/types/database.ts",
     "db:push": "supabase db push --remote",
     "test:rls": "vitest run --config vitest.rls.config.mts",
-    "db:seed": "node --env-file=.env.local scripts/seed.ts"
+    "db:seed": "node --env-file=.env.local scripts/seed.ts",
+    "device:create": "node --env-file=.env.local scripts/create-device.ts",
+    "device:fake": "node --env-file-if-exists=.env.local scripts/fake-device.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
