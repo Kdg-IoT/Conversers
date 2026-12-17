@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getAuthAdapter } from "@/lib/auth";
+import { safeNextPath } from "@/lib/auth/redirect";
 import { signInSchema } from "@/lib/auth/schemas";
 
 export type SignInState = { error: string | null };
@@ -28,7 +29,7 @@ export async function signInAction(
     };
   }
 
-  redirect("/");
+  redirect(safeNextPath(formData.get("next")));
 }
 
 export async function signOutAction(): Promise<void> {
