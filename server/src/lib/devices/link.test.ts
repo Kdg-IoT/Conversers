@@ -25,6 +25,7 @@ describe("claimDevice", () => {
   it.each([
     ["link_code_invalid", "invalid_code"],
     ["device_already_linked", "already_linked"],
+    ["not_authenticated", "no_profile"],
     ["something else", "unknown"],
   ])("maps %s to %s", async (message, error) => {
     const { client } = clientReturning({ data: null, error: { message } });

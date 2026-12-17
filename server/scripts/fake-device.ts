@@ -33,8 +33,18 @@ const baseUrl = values["base-url"].replace(/\/$/, "");
 
 type Json = Record<string, unknown>;
 
+/** fetch, but exits with one clear line when the server isn't reachable. */
+async function request(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    console.error(`\nCan't reach ${new URL(url).origin}. Is the server running? (npm run dev)`);
+    process.exit(1);
+  }
+}
+
 async function call(method: string, path: string, body?: Json): Promise<Json> {
-  const res = await fetch(baseUrl + path, {
+  const res = await request(baseUrl + path, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -83,7 +93,7 @@ async function waitUntilLinked() {
   const deadline = Date.parse(String(link.expires_at));
   while (Date.now() < deadline) {
     await new Promise((r) => setTimeout(r, 3000));
-    const res = await fetch(`${baseUrl}/api/device/status`, {
+    const res = await request(`${baseUrl}/api/device/status`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const status = (await res.json()) as Json;
@@ -124,7 +134,7 @@ const upload = await call("POST", "/api/device/uploads", {
 });
 
 console.log("\n3. Upload file");
-const put = await fetch(String(upload.upload_url), {
+const put = await request(String(upload.upload_url), {
   method: "PUT",
   headers: { "Content-Type": "audio/wav" },
   body: new Uint8Array(file),
