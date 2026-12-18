@@ -1,0 +1,39 @@
+# Next.js-generated agent instructions (recreated by `next dev`)
+/AGENTS.md
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env files (keep the example)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# supabase CLI state (project link, temp files)
+/supabase/.branches
+/supabase/.temp
+/supabase/.env
