@@ -1,7 +1,12 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { completeUploadSchema, deviceError, parseJsonBody } from "@/lib/devices/api";
 import { authenticateDevice } from "@/lib/devices/auth";
+import { processRecordingNow } from "@/lib/processing";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+
+/** Transcription runs after the response (see below) and can take minutes. */
+export const maxDuration = 300;
 
 /**
  * POST /api/device/uploads/{id}/complete  { size_bytes } → { status }
@@ -59,6 +64,15 @@ export async function POST(
     .maybeSingle();
   if (updateError) return deviceError("server_error");
 
-  // Milestone 4 starts transcription here (POST /api/process).
+  // Transcribe right after answering, so the device can go back to sleep. If
+  // this run fails or is cut off, the retry cron picks the recording up.
+  after(async () => {
+    try {
+      await processRecordingNow(recording.id);
+    } catch (error) {
+      console.error(`Processing recording ${recording.id} could not start: ${String(error)}`);
+    }
+  });
+
   return Response.json({ status: updated?.status ?? "uploaded" });
 }
