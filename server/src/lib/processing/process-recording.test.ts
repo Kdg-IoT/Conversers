@@ -10,6 +10,7 @@ import type { ClaimedRecording, NewTranscript, ProcessingStore } from "./store";
 const recording: ClaimedRecording = {
   id: "11111111-1111-4111-8111-111111111111",
   schoolId: "a0000000-0000-4000-8000-000000000001",
+  userId: "22222222-2222-4222-8222-222222222222",
   storagePath: "a0000000-0000-4000-8000-000000000001/11111111-1111-4111-8111-111111111111.wav",
   contentType: "audio/wav",
 };
@@ -28,6 +29,7 @@ function fakeStore(
   const store: ProcessingStore = {
     claim: vi.fn(async () => (claimable ? recording : null)),
     hasTranscript: vi.fn(async () => transcriptSaved),
+    getUserLanguage: vi.fn(async () => "fr"),
     downloadAudio: vi.fn(async () => new ArrayBuffer(8)),
     saveTranscript: vi.fn(async (t) => {
       log.transcripts.push(t);
@@ -70,9 +72,11 @@ describe("processRecording", () => {
     const result = await processRecording(recording.id, store, async () => provider);
 
     expect(result).toEqual({ status: "done" });
+    expect(store.getUserLanguage).toHaveBeenCalledWith(recording.userId);
     expect(provider.transcribe).toHaveBeenCalledWith({
       audio: expect.any(ArrayBuffer),
       contentType: "audio/wav",
+      languageHint: "fr", // the user's language: KDG AI can't detect it
     });
     expect(log.transcripts).toEqual([
       {
@@ -87,6 +91,13 @@ describe("processRecording", () => {
     expect(log.deleted).toEqual([recording.storagePath]);
     expect(log.done).toEqual([{ id: recording.id, detectedLanguage: "nl", audioDeleted: true }]);
     expect(log.failed).toEqual([]);
+  });
+
+  it("stores the user's language when the provider reports none", async () => {
+    const { store, log } = fakeStore();
+    const provider = fakeProvider(async () => ({ text: "Bonjour", model: "whisper-turbo" }));
+    await processRecording(recording.id, store, async () => provider);
+    expect(log.done[0].detectedLanguage).toBe("fr");
   });
 
   it("saves the transcript before it deletes the audio", async () => {

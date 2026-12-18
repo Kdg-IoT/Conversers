@@ -48,10 +48,15 @@ export async function processRecording(
       return { status: "done" };
     }
 
+    // KDG AI doesn't detect the language (it assumes Dutch), so we send the
+    // user's language from their profile (docs/DECISIONS.md #35).
+    const language = await store.getUserLanguage(recording.userId);
     const audio = await store.downloadAudio(recording.storagePath);
-
-    // No language hint: the provider detects Dutch, French or English itself (CLAUDE.md rule 7).
-    const result = await provider.transcribe({ audio, contentType: recording.contentType });
+    const result = await provider.transcribe({
+      audio,
+      contentType: recording.contentType,
+      languageHint: language,
+    });
 
     await store.saveTranscript({
       recordingId: recording.id,
@@ -65,7 +70,7 @@ export async function processRecording(
     // GDPR (CLAUDE.md rule 6): the audio goes as soon as the transcript is safe.
     const audioDeleted = await store.deleteAudio(recording.storagePath);
     await store.markDone(recording.id, {
-      detectedLanguage: result.language ?? null,
+      detectedLanguage: result.language ?? language,
       audioDeleted,
     });
 

@@ -11,6 +11,8 @@ export interface ProcessingStore {
   claim(recordingId: string): Promise<ClaimedRecording | null>;
   /** True when an earlier run already saved the transcript. */
   hasTranscript(recordingId: string): Promise<boolean>;
+  /** The language the user speaks ("nl", "fr" or "en"): KDG AI can't detect it. */
+  getUserLanguage(userId: string): Promise<string>;
   downloadAudio(storagePath: string): Promise<ArrayBuffer>;
   saveTranscript(transcript: NewTranscript): Promise<void>;
   /** True when the audio file is gone afterwards. */
@@ -26,6 +28,7 @@ export interface ProcessingStore {
 export type ClaimedRecording = {
   id: string;
   schoolId: string;
+  userId: string;
   storagePath: string;
   contentType: string;
 };
@@ -64,6 +67,7 @@ export function createSupabaseProcessingStore(db: SupabaseAdminClient): Processi
       return {
         id: row.id,
         schoolId: row.school_id,
+        userId: row.user_id,
         storagePath: row.storage_path,
         contentType: row.content_type,
       };
@@ -77,6 +81,16 @@ export function createSupabaseProcessingStore(db: SupabaseAdminClient): Processi
         .maybeSingle();
       if (error) throw new Error(`Could not look up the transcript: ${error.message}`);
       return data !== null;
+    },
+
+    async getUserLanguage(userId) {
+      const { data, error } = await db
+        .from("profiles")
+        .select("language")
+        .eq("id", userId)
+        .single();
+      if (error) throw new Error(`Could not read the user's language: ${error.message}`);
+      return data.language;
     },
 
     async downloadAudio(storagePath) {

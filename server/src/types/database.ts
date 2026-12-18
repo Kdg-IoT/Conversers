@@ -248,6 +248,7 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          language: string
           role: Database["public"]["Enums"]["user_role"]
           roomi_user_id: string | null
           school_id: string
@@ -258,6 +259,7 @@ export type Database = {
           created_at?: string
           full_name: string
           id: string
+          language?: string
           role: Database["public"]["Enums"]["user_role"]
           roomi_user_id?: string | null
           school_id: string
@@ -267,6 +269,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          language?: string
           role?: Database["public"]["Enums"]["user_role"]
           roomi_user_id?: string | null
           school_id?: string
