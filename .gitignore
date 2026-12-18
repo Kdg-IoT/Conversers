@@ -1,0 +1,22 @@
+# personal working docs (not shared)
+/CLAUDE.md
+/KICKOFF_PROMPT.md
+/docs/SPEC.md
+*.bak
+
+# env files anywhere (keep examples)
+.env*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.pem
+# IntelliSense paths for the firmware, generated per machine by PlatformIO
+/.vscode/c_cpp_properties.json
+
+# claude / omc local state
+.omc/
+.claude/settings.local.json
+
+# App-specific ignores live in server/.gitignore
