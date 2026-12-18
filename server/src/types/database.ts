@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_config: {
+        Row: {
+          active: boolean
+          api_key_ref: string | null
+          base_url: string | null
+          id: string
+          model: string | null
+          options: NonNullable<Json>
+          provider: Database["public"]["Enums"]["ai_provider"]
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          api_key_ref?: string | null
+          base_url?: string | null
+          id?: string
+          model?: string | null
+          options?: NonNullable<Json>
+          provider: Database["public"]["Enums"]["ai_provider"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          api_key_ref?: string | null
+          base_url?: string | null
+          id?: string
+          model?: string | null
+          options?: NonNullable<Json>
+          provider?: Database["public"]["Enums"]["ai_provider"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       class_students: {
         Row: {
           class_id: string
@@ -255,6 +292,7 @@ export type Database = {
           duration_s: number
           error: string | null
           id: string
+          processing_started_at: string | null
           recorded_at: string
           school_id: string
           size_bytes: number | null
@@ -272,6 +310,7 @@ export type Database = {
           duration_s: number
           error?: string | null
           id?: string
+          processing_started_at?: string | null
           recorded_at: string
           school_id: string
           size_bytes?: number | null
@@ -288,6 +327,7 @@ export type Database = {
           duration_s?: number
           error?: string | null
           id?: string
+          processing_started_at?: string | null
           recorded_at?: string
           school_id?: string
           size_bytes?: number | null
@@ -338,6 +378,61 @@ export type Database = {
         }
         Relationships: []
       }
+      transcripts: {
+        Row: {
+          created_at: string
+          edited_at: string | null
+          edited_by: string | null
+          id: string
+          model: string
+          provider: string
+          recording_id: string
+          school_id: string
+          segments: Json | null
+          text: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          edited_at?: string | null
+          edited_by?: string | null
+          id?: string
+          model: string
+          provider: string
+          recording_id: string
+          school_id: string
+          segments?: Json | null
+          text: string
+        }
+        Update: {
+          created_at?: string
+          edited_at?: string | null
+          edited_by?: string | null
+          id?: string
+          model?: string
+          provider?: string
+          recording_id?: string
+          school_id?: string
+          segments?: Json | null
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transcripts_edited_by_fkey"
+            columns: ["edited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transcripts_recording_id_school_id_fkey"
+            columns: ["recording_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "recordings"
+            referencedColumns: ["id", "school_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -350,8 +445,39 @@ export type Database = {
           device_name: string
         }[]
       }
+      claim_recording_for_processing: {
+        Args: {
+          p_max_attempts: number
+          p_recording_id: string
+          p_stale_after_s: number
+        }
+        Returns: {
+          attempts: number
+          content_type: string
+          created_at: string
+          detected_language: string | null
+          device_id: string | null
+          duration_s: number
+          error: string | null
+          id: string
+          processing_started_at: string | null
+          recorded_at: string
+          school_id: string
+          size_bytes: number | null
+          status: Database["public"]["Enums"]["recording_status"]
+          storage_path: string | null
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "recordings"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
     }
     Enums: {
+      ai_provider: "kdg" | "vertex" | "openai_compatible"
       recording_status:
         | "pending_upload"
         | "uploaded"
@@ -486,6 +612,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ai_provider: ["kdg", "vertex", "openai_compatible"],
       recording_status: [
         "pending_upload",
         "uploaded",
