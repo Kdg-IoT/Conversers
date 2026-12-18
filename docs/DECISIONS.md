@@ -54,6 +54,19 @@ Code paths below (`src/…`, `supabase/…`, `scripts/…`) are relative to `ser
 | 25 | Login redirect | Logged-out users are sent to `/login?next=<path>` and come back there after login (same-site paths only), so scanning a link QR works when logged out. |
 | 26 | Test audio | No Dutch TTS voice on the dev machine: `tests/fixtures/sample-en.wav` (English TTS, 16 kHz mono) for now. `sample-nl.wav` (the fake device's default) still has to be recorded. |
 
+## 2026-12-18 — Milestone 4 (transcription)
+
+| # | Topic | Decision |
+|---|---|---|
+| 27 | KDG AI settings | Endpoint and model are still unknown (spec §10), so they live in env vars: `KDG_AI_BASE_URL`, `KDG_AI_MODEL`, `KDG_AI_API_KEY`. The active `ai_config` row (provider `kdg`) leaves `base_url`/`model` empty and falls back to those; once filled in (admin panel, milestone 7), the row wins. Only `kdg` has this fallback. |
+| 28 | `ai_config` | Platform-wide (no `school_id`, see #2). One active row (unique index). `api_key_ref` is an env var **name** and must end in `_API_KEY` (checked in the DB and in code), so it can never point at the service-role key. No API access for anyone until the app-admin panel (milestone 7). |
+| 29 | Starting transcription | The *complete* route processes the recording with `after()`, right after answering the device. No HTTP call to ourselves (that would break behind Vercel deployment protection). `POST /api/process` (Bearer `PROCESS_SECRET`) starts one by hand or from a Supabase Database Webhook. |
+| 30 | Retries | Max 3 attempts per recording. `claim_recording_for_processing()` claims atomically, so parallel triggers never transcribe twice. A run still `processing` after 15 min counts as dead and may start again; if that was the last attempt, the cron marks it `failed`. Missing provider settings cost no attempt: the recording keeps waiting. A failed recording keeps its audio. `recordings.error` holds only a short reason (e.g. the HTTP status), since students can read it; the provider's own error text goes to the server log. |
+| 31 | Retry cron | `GET /api/cron/retry` (Bearer `CRON_SECRET`), daily at 03:00 UTC in `vercel.json`, because Vercel Hobby only allows daily cron jobs (more often on Pro). It removes `pending_upload` recordings older than 3 h without a file (with a file: after 7 days, the device may still complete), deletes audio left behind on `done` recordings, and processes waiting/failed/stuck ones, 3 at a time, while time allows. |
+| 32 | Audio deletion | Order: save transcript → delete audio → mark `done`. If deleting fails, the recording is still `done` but keeps `storage_path`, and the cron deletes the file later. If a run stops after saving the transcript, the next run sees the transcript and only finishes (no second transcription). |
+| 33 | Provider call | `OpenAICompatibleProvider` calls `<base>/audio/transcriptions` with plain `fetch` (no SDK). `response_format` `verbose_json` by default (language + segments); `ai_config.options` can switch to `json`. No language hint: the provider detects nl/fr/en; `detected_language` is stored as an ISO 639-1 code. Timeout 240 s (Vercel stops functions at 300 s). |
+| 34 | Transcripts | Readable by whoever can read the recording (the policy reuses the recordings policies). No writes via the API until transcript editing (milestone 6). |
+
 ## Known constraint (to discuss later)
 
 RLS relies on `auth.uid()` from Supabase Auth. When we switch to Roomi login, Supabase must still issue the session (e.g. Roomi as an OIDC / third-party auth provider in Supabase), otherwise RLS has no user. The `AuthAdapter` hides the login UI/flow but not this.

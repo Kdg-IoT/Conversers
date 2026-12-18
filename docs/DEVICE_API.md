@@ -135,7 +135,10 @@ button press → wake → record WAV to SD
 
 If there is no Wi-Fi, keep the file and try again later. If the `upload_url` has expired
 (2 h), call `POST /uploads` again. That creates a new recording; the old one stays in
-`pending_upload` (the server's retry job will clean these up, milestone 4).
+`pending_upload` until the server's retry job removes it (3 h after it was created).
+
+After *complete*, the server transcribes the recording on its own; the device does not wait for
+that and can go back to sleep.
 
 ## 5. Errors
 

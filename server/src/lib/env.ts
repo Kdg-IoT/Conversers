@@ -29,6 +29,17 @@ const serverEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
 });
 
+/**
+ * Shared secrets for internal endpoints, sent as "Authorization: Bearer <secret>":
+ *   PROCESS_SECRET : POST /api/process
+ *   CRON_SECRET    : GET /api/cron/retry (Vercel Cron sends it by itself)
+ * Null when not set; the endpoint then refuses every call.
+ */
+export function getInternalSecret(name: "PROCESS_SECRET" | "CRON_SECRET"): string | null {
+  const value = process.env[name];
+  return value && value.length >= 16 ? value : null;
+}
+
 /** Server-only secrets. Never call this from code that runs in the browser. */
 export function getServerEnv(): z.infer<typeof serverEnvSchema> {
   const parsed = serverEnvSchema.safeParse({
