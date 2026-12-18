@@ -12,6 +12,8 @@
 .DS_Store
 Thumbs.db
 *.pem
+# IntelliSense paths for the firmware, generated per machine by PlatformIO
+/.vscode/c_cpp_properties.json
 
 # claude / omc local state
 .omc/
